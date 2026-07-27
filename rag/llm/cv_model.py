@@ -378,7 +378,9 @@ class AzureGptV4(GptV4):
 
     def __init__(self, key, model_name, lang="Chinese", **kwargs):
         api_key, api_version = _resolve_azure_credentials(key)
-        self.base_url = ensure_v1(kwargs["base_url"])
+        # Azure derives /openai/deployments/<name>/... from azure_endpoint, so the
+        # endpoint must be the bare resource URL without a /v1 segment.
+        self.base_url = kwargs["base_url"].rstrip("/")
         self.client = AzureOpenAI(api_key=api_key, azure_endpoint=self.base_url, api_version=api_version)
         self.async_client = AsyncAzureOpenAI(api_key=api_key, azure_endpoint=self.base_url, api_version=api_version)
         self.model_name = model_name

@@ -318,7 +318,9 @@ class AzureSeq2txt(Base):
     _FACTORY_NAME = "Azure-OpenAI"
 
     def __init__(self, key, model_name, lang="Chinese", **kwargs):
-        self.base_url = ensure_v1(kwargs["base_url"])
+        # Azure derives /openai/deployments/<name>/... from azure_endpoint, so the
+        # endpoint must be the bare resource URL without a /v1 segment.
+        self.base_url = kwargs["base_url"].rstrip("/")
         self.client = AzureOpenAI(api_key=key, azure_endpoint=self.base_url, api_version="2024-02-01")
         self.model_name = model_name
         self.lang = lang

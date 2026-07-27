@@ -322,7 +322,10 @@ class AzureEmbed(OpenAIEmbed):
         from openai.lib.azure import AzureOpenAI
 
         api_key, api_version = _resolve_azure_credentials(key)
-        self.base_url = ensure_v1(kwargs["base_url"])
+        # Azure builds the request path as /openai/deployments/<name>/embeddings
+        # from azure_endpoint, so the endpoint must be the bare resource URL
+        # without a /v1 segment (unlike the OpenAI-compatible clients).
+        self.base_url = kwargs["base_url"].rstrip("/")
         self.client = AzureOpenAI(api_key=api_key, azure_endpoint=self.base_url, api_version=api_version)
 
         self.model_name = model_name
