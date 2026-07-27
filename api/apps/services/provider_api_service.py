@@ -35,11 +35,6 @@ def _to_int(v, default=500):
         return default
 
 
-<<<<<<< HEAD
-=======
-<<<<<<< Updated upstream
-=======
->>>>>>> d4e16d993 (fix: normalize Azure-OpenAI API key to JSON format on save)
 def _factory_model_types(llm: dict) -> list[str]:
     model_type = llm.get("model_type")
     if isinstance(model_type, list):
