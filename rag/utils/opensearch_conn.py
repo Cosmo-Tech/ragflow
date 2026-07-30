@@ -395,9 +395,16 @@ class OSConnection(DocStoreConnection):
             # Besides, Opensearch's DSL for KNN_search query syntax differs from that in Elasticsearch, I also made some adaptions for it
             elif isinstance(m, MatchDenseExpr):
                 assert bqry is not None
-                similarity = 0.0
-                if "similarity" in m.extra_options:
-                    similarity = m.extra_options["similarity"]
+                # `similarity` in extra_options is an Elasticsearch-only concept: a
+                # minimum-similarity floor passed to ES's `knn(similarity=...)`.
+                # OpenSearch's knn query has no equivalent parameter, and its
+                # `boost` is a raw score multiplier, not a threshold - setting
+                # boost from `similarity` previously zeroed out every knn score
+                # whenever similarity was 0.0 (e.g. Dealer._knn_scores(), which
+                # intentionally asks for the raw/unweighted score). Leave boost
+                # at its default (1.0) so knn scores stay meaningful; vector vs.
+                # text weighting is handled separately by the hybrid search
+                # pipeline / the post-search similarity_threshold filtering.
                 use_knn = True
                 vector_column_name = m.vector_column_name
                 knn_query[vector_column_name] = {}
@@ -410,7 +417,6 @@ class OSConnection(DocStoreConnection):
                 bool_inner = bqry.to_dict().get("bool", {})
                 if bool_inner.get("filter"):
                     knn_query[vector_column_name]["filter"] = {"bool": {"filter": bool_inner["filter"]}}
-                knn_query[vector_column_name]["boost"] = similarity
 
         if bqry and rank_feature:
             for fld, sc in rank_feature.items():
