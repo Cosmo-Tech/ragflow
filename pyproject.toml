@@ -179,6 +179,8 @@ dependencies = [
     "line-bot-sdk>=3.0.0",
     "wechatpy>=1.8.18",
     "aiohttp>=3.14.1",
+    # IT-2439: drop-in orjson fork; the [orjson] extra redirects `import orjson` to it
+    "meteorjson[orjson]==3.13.0",
 ]
 
 [dependency-groups]
@@ -233,6 +235,9 @@ exclude-dependencies = [
     "unclecode-litellm",
     # Transitive dep of agentrun-sdk; not imported anywhere in RAGFlow code.
     "agentrun-mem0ai",
+    # IT-2439: orjson <=3.13.0 has unpatched CVEs (CVE-2026-111182/111189/111186/120506/120505).
+    # Pulled in by langsmith, langgraph-sdk, mistralai, ranx; replaced by meteorjson[orjson] below.
+    "orjson",
 ]
 override-dependencies = [
     # moodlepy<=0.24.1 pins attrs<23.0.0, but trio>=0.26.0 requires attrs>=23.2.0.
@@ -251,6 +256,8 @@ url = "https://mirrors.aliyun.com/pypi/simple"
 
 [tool.uv.sources]
 trio = [{ index = "pypi" }]
+meteorjson = [{ index = "pypi" }]
+meteorjson-orjson = [{ index = "pypi" }]
 
 [tool.setuptools]
 packages = [
